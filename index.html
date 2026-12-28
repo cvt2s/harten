@@ -354,6 +354,24 @@
 	}
 	.toast.show { opacity: 1; transform: translate(-50%, 0); }
 	footer { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; color: var(--muted); font-size: 13.5px; }
+	@media (max-width: 640px) {
+		header { padding: 18px 16px; }
+		.hero { padding: 30px 16px 30px; }
+		.avatar { width: 88px; height: 88px; margin-bottom: 20px; }
+		.hero p { font-size: 16px; }
+		section { padding: 28px 16px; }
+		.playground { margin-top: 30px; border-radius: 14px; }
+		.messages { height: 260px; padding: 14px; }
+		.controls-bar { padding: 12px; }
+		.chip { padding: 8px 11px; font-size: 13px; }
+		.tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+		.tab { padding: 8px 13px; white-space: nowrap; }
+		.search { flex-basis: 100%; }
+		.list { grid-template-columns: 1fr; }
+		.command .hint { display: none; }
+		.backdrop { height: 560px; }
+		.window-bar { padding: 10px 14px; }
+	}
 	@media (prefers-reduced-motion: reduce) {
 		.snow, .mist { display: none; }
 		.avatar { animation: none; }
@@ -505,12 +523,27 @@
 		clearTimeout(toastTimer);
 		toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1400);
 	}
+	function copyWithFallback(text) {
+		const field = document.createElement("textarea");
+		field.value = text;
+		field.setAttribute("readonly", "");
+		field.style.position = "fixed";
+		field.style.opacity = "0";
+		document.body.appendChild(field);
+		field.select();
+		let worked = false;
+		try { worked = document.execCommand("copy"); } catch (error) { worked = false; }
+		field.remove();
+		return worked;
+	}
 	function copyCommand(text) {
-		const finish = function () { showToast("Copied " + text); };
-		if (navigator.clipboard) {
-			navigator.clipboard.writeText(text).then(finish, finish);
+		const succeed = function () { showToast("Copied " + text); };
+		const fail = function () { showToast("Could not copy. Type " + text + " in Discord"); };
+		const fallback = function () { if (copyWithFallback(text)) succeed(); else fail(); };
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(text).then(succeed, fallback);
 		} else {
-			finish();
+			fallback();
 		}
 	}
 	function render() {
