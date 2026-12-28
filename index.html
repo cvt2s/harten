@@ -163,31 +163,7 @@
 	.reveal-ready [data-reveal] { opacity: 0; transform: translateY(34px); filter: blur(8px); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--order, 0) * 90ms); will-change: opacity, transform, filter; }
 	.reveal-ready [data-reveal].revealed { opacity: 1; transform: none; filter: none; }
 
-	.live-status { text-align: center; color: var(--muted); margin-bottom: 36px; }
-	.live-status.problem { color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; max-width: 520px; margin: 0 auto 36px; }
-	.live-totals { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 56px; }
-	.live-totals[hidden] { display: none; }
-	.live-totals div { padding: 28px 12px; text-align: center; border-left: 1px solid var(--line); }
-	.live-totals div:first-child { border-left: 0; }
-	.live-totals strong { display: block; font-size: clamp(30px, 4.4vw, 48px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--white); font-variant-numeric: tabular-nums; }
-	.live-totals span { display: block; margin-top: 8px; font-size: 14.5px; color: var(--muted); }
-	.live-split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
-	.live-title { font-size: 24px; letter-spacing: -0.03em; padding-bottom: 10px; border-bottom: 1px solid #444; margin-bottom: 6px; }
-	.board, .shelf { list-style: none; }
-	.board li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 13px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; overflow: hidden; }
-	.board li .bar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share); background: linear-gradient(90deg, rgba(79, 195, 161, 0.2), transparent); transform-origin: left; animation: grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-	@keyframes grow { from { transform: scaleX(0); } }
-	.board li b, .board li span { position: relative; }
-	.board li b { color: var(--white); font-weight: 600; }
-	.board li span { color: var(--text); }
-	.shelf li { padding: 13px 8px; border-bottom: 1px solid var(--line); }
-	.shelf .top { display: flex; justify-content: space-between; gap: 16px; }
-	.shelf .top b { color: var(--white); font-weight: 600; }
-	.shelf .top span { color: var(--text); font-variant-numeric: tabular-nums; }
-	.shelf .note { margin-top: 2px; color: var(--muted); font-size: 14.5px; }
-	.shelf .low { color: var(--ember); }
 	@media (max-width: 860px) {
-		.live-split { grid-template-columns: 1fr; }
 		.features { grid-template-columns: 1fr; }
 		.feature { border-left: 0; border-top: 1px solid var(--line); }
 		.feature:first-child { border-top: 0; }
@@ -233,7 +209,6 @@
 			<a class="tab" href="#home" data-view="home">Home</a>
 			<a class="tab" href="#try" data-view="try">Try it</a>
 			<a class="tab" href="#commands" data-view="commands">Commands</a>
-			<a class="tab" href="#live" data-view="live">Live</a>
 			<a class="tab" href="#rules" data-view="rules">Rules</a>
 		</nav>
 		<div class="actions">
@@ -354,33 +329,6 @@
 		</div>
 	</section>
 
-	<section class="view" id="view-live">
-		<div class="wrap">
-			<div class="page-head" data-reveal>
-				<h1 class="gradient">Live from the server</h1>
-				<p>The richest balances and the shop, straight from the bot. Names are never shown.</p>
-			</div>
-			<div class="page-body">
-				<div class="live-status" id="liveStatus" role="status">Loading</div>
-				<div class="live-totals" id="liveTotals" hidden>
-					<div><strong id="holderCount">0</strong><span>members with kisses</span></div>
-					<div><strong id="totalKisses">0</strong><span>kisses in circulation</span></div>
-				</div>
-				<div class="live-split">
-					<div>
-						<h2 class="live-title">Top balances</h2>
-						<ol class="board" id="board"></ol>
-					</div>
-					<div>
-						<h2 class="live-title">Shop</h2>
-						<ul class="shelf" id="shelf"></ul>
-					</div>
-				</div>
-				<p class="fine" id="liveUpdated"></p>
-			</div>
-		</div>
-	</section>
-
 	<section class="view" id="view-rules">
 		<div class="wrap">
 			<div class="page-head" data-reveal>
@@ -423,7 +371,6 @@
 				<a href="#home">Home</a>
 				<a href="#try">Try it</a>
 				<a href="#commands">Commands</a>
-				<a href="#live">Live</a>
 				<a href="#rules">Rules</a>
 			</div>
 			<div class="footer-col">
@@ -542,7 +489,7 @@
 	renderGroups();
 
 
-	const views = ["home", "try", "commands", "live", "rules"];
+	const views = ["home", "try", "commands", "rules"];
 	const tabsRoot = document.getElementById("tabs");
 	function currentView() {
 		const name = window.location.hash.replace("#", "");
@@ -766,71 +713,6 @@
 
 
 
-	function formatNumber(value) { return Number(value).toLocaleString("en-US"); }
-	function makeNode(tag, text, className) {
-		const node = document.createElement(tag);
-		if (text !== undefined) node.textContent = text;
-		if (className) node.className = className;
-		return node;
-	}
-	function showLiveProblem(text) {
-		const status = document.getElementById("liveStatus");
-		status.textContent = text;
-		status.className = "live-status problem";
-	}
-	function renderLive(data) {
-		const status = document.getElementById("liveStatus");
-		status.textContent = "";
-		status.className = "live-status";
-		status.hidden = true;
-		const totals = document.getElementById("liveTotals");
-		totals.hidden = false;
-		document.getElementById("holderCount").textContent = formatNumber(data.holderCount);
-		document.getElementById("totalKisses").textContent = formatNumber(data.totalKisses);
-		const board = document.getElementById("board");
-		board.textContent = "";
-		const balances = data.topBalances || [];
-		const highest = balances.length ? balances[0] : 1;
-		balances.forEach(function (balance, index) {
-			const row = makeNode("li");
-			const bar = makeNode("i", undefined, "bar");
-			bar.style.setProperty("--share", Math.max(4, Math.round(balance / highest * 100)) + "%");
-			row.append(bar, makeNode("b", "#" + (index + 1)), makeNode("span", formatNumber(balance) + " kisses"));
-			board.append(row);
-		});
-		if (!balances.length) board.append(makeNode("li", "Nobody has kisses yet."));
-		const shelf = document.getElementById("shelf");
-		shelf.textContent = "";
-		for (const item of data.items || []) {
-			const row = makeNode("li");
-			const top = makeNode("div", undefined, "top");
-			top.append(makeNode("b", item.name), makeNode("span", formatNumber(item.price) + " kisses"));
-			row.append(top);
-			if (item.description) row.append(makeNode("div", item.description, "note"));
-			if (item.stock !== null && item.stock !== undefined) {
-				row.append(makeNode("div", item.stock > 0 ? item.stock + " left" : "Sold out", "note low"));
-			}
-			shelf.append(row);
-		}
-		if (!(data.items || []).length) shelf.append(makeNode("li", "The shop is empty right now."));
-		if (data.updatedAt) {
-			const minutes = Math.max(0, Math.round((Date.now() / 1000 - data.updatedAt) / 60));
-			document.getElementById("liveUpdated").textContent =
-				minutes < 1 ? "Updated just now." : "Updated " + minutes + " min ago.";
-		}
-	}
-	function loadLive() {
-		fetch("stats.json", { cache: "no-store" })
-			.then(function (response) {
-				if (!response.ok) throw new Error("missing");
-				return response.json();
-			})
-			.then(renderLive)
-			.catch(function () {
-				showLiveProblem("The live numbers are not connected yet. They show up once the bot's stats file is uploaded next to this page.");
-			});
-	}
-	loadLive();
 	const revealItems = [];
 	function prepareReveal() {
 		if (!("IntersectionObserver" in window)) return;
