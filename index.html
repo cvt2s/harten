@@ -19,7 +19,7 @@
 		--sign-green: #0f6b49;
 		--ember: #e0a566;
 		--line: rgba(255, 255, 255, 0.11);
-		--gradient: linear-gradient(95deg, #ffffff 0%, #b9eccd 45%, #4fc3a1 100%);
+		--gradient: linear-gradient(100deg, #ffffff 0%, #b9eccd 25%, #4fc3a1 50%, #b9eccd 75%, #ffffff 100%);
 		--font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	}
 	* { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +28,7 @@
 	a { color: inherit; }
 	:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 6px; }
 	.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; width: 100%; }
-	.gradient { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+	.gradient { background: var(--gradient); background-size: 200% 100%; animation: flow 8s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 	h1, h2, h3 { color: var(--white); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
 	h2 { font-size: clamp(32px, 4.6vw, 52px); }
 
@@ -52,6 +52,7 @@
 	.actions .button { font-size: 13px; padding: 5px 13px; border-radius: 7px; }
 	.button.large { font-size: 15.5px; padding: 11px 22px; }
 
+	@keyframes flow { from { background-position: 0% 50%; } to { background-position: -200% 50%; } }
 	.view { display: none; flex: 1; }
 	.view.active { display: block; animation: view-in 0.28s ease; }
 	@keyframes view-in { from { opacity: 0; transform: translateY(8px); } }
@@ -60,6 +61,7 @@
 	.hero::before { content: ""; position: absolute; left: 50%; top: 42%; width: 900px; height: 520px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(79, 195, 161, 0.13), rgba(79, 195, 161, 0.04) 55%, transparent); pointer-events: none; }
 	.hero > .wrap { position: relative; }
 	.hero h1 { font-size: clamp(50px, 9.4vw, 124px); letter-spacing: -0.05em; line-height: 0.98; padding-bottom: 0.06em; }
+	.hero h1 { display: table; margin: 0 auto; }
 	.hero h1 span { display: block; }
 	.lede { max-width: 52ch; margin: 28px auto 0; font-size: 19px; color: var(--muted); }
 	.lede-small { margin-top: 10px; font-size: 15px; color: #6c6c6c; }
@@ -194,7 +196,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		html { scroll-behavior: auto; }
-		.view.active, .line, .balance.bump { animation: none; }
+		.view.active, .line, .balance.bump, .gradient { animation: none; }
 		.reveal-ready [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
 		.button, .chip { transition: none; }
 	}
@@ -224,7 +226,7 @@
 	<section class="view" id="view-home">
 		<div class="hero">
 			<div class="wrap">
-				<h1><span data-reveal>Earn kisses.</span><span data-reveal>Spend them.</span><span class="gradient" data-reveal>Lose them.</span></h1>
+				<h1 class="gradient" data-reveal><span>Earn kisses.</span><span>Spend them.</span><span>Lose them.</span></h1>
 				<p class="lede" data-reveal>The currency of the harten Discord server. Earn it, play with it, spend it in the shop.</p>
 				<p class="lede lede-small" data-reveal>Free to earn. Worth nothing outside the server.</p>
 				<div class="hero-actions" data-reveal>
